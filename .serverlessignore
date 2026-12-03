@@ -1,0 +1,56 @@
+# Serverless Framework
+.serverless
+.serverless_plugins
+node_modules
+
+# Git
+.git
+.gitignore
+.gitattributes
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+*~
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Build
+dist
+build
+*.tsbuildinfo
+
+# Documentation
+README.md
+CHANGELOG.md
+*.md
+
+# Testing
+coverage
+.nyc_output
+__tests__
+__mocks__
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs
+
+# Node
+npm-debug.log
+yarn-error.log
+pnpm-debug.log
+
+# Package managers
+.pnp
+.pnp.js
+yarn.lock
+pnpm-lock.yaml

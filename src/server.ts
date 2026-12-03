@@ -12,6 +12,7 @@ import { errorHandler } from './middleware/errorHandler';
 import notesRoutes from './routes/notes';
 import categoryRoutes from './routes/categories';
 import uploadRoutes from './routes/upload';
+import webNotesRoutes from './routes/webNotes';
 
 // Initialize Express app
 const app: Application = express();
@@ -39,6 +40,7 @@ app.get('/health', (req, res) => {
 app.use('/api/notes', notesRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/upload', uploadRoutes);
+app.use('/api/webnotes', webNotesRoutes);
 
 // 404 handler
 app.use('*', (req, res) => {

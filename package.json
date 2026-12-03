@@ -12,7 +12,8 @@
     "offline": "serverless offline start",
     "deploy": "serverless deploy",
     "deploy:prod": "serverless deploy --stage prod",
-    "remove": "serverless remove"
+    "remove": "serverless remove",
+    "seed:webnotes": "npx ts-node src/scripts/seedWebNotes.ts"
   },
   "keywords": [
     "express",
