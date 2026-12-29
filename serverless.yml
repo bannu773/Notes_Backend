@@ -26,6 +26,10 @@ provider:
     CLOUDINARY_API_KEY: ${env:CLOUDINARY_API_KEY}
     CLOUDINARY_API_SECRET: ${env:CLOUDINARY_API_SECRET}
     FRONTEND_URL: ${env:FRONTEND_URL, ''}
+    # No fallbacks: deploying without these stops with an error
+    AUTH0_DOMAIN: ${env:AUTH0_DOMAIN}
+    AUTH0_CLIENT_ID: ${env:AUTH0_CLIENT_ID}
+    ALLOWED_EMAILS: ${env:ALLOWED_EMAILS}
 
   # IAM role permissions
   iam:
