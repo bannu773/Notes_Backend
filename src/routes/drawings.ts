@@ -64,11 +64,34 @@ router.delete('/:id', handle(async (req, res) => {
     res.json({ message: 'Drawing deleted successfully' });
 }));
 
-// POST /api/drawings/:id/pages - add a blank page after `afterId`, or at the end
+// PUT /api/drawings/:id/order - rearrange pages; the list must hold exactly the pages the notebook has now
+router.put('/:id/order', handle(async (req, res) => {
+    const pageIds: unknown = req.body?.pageIds;
+    if (!Array.isArray(pageIds) || !pageIds.length || new Set(pageIds).size !== pageIds.length ||
+        !pageIds.every((p) => typeof p === 'string' && mongoose.isValidObjectId(p))) {
+        return res.status(400).json({ error: 'pageIds must be a list of pages' });
+    }
+    const drawing = await Drawing.findOneAndUpdate(
+        { _id: req.params.id, pageIds: { $size: pageIds.length, $all: pageIds } },
+        { $set: { pageIds } },
+        { new: true }
+    );
+    if (!drawing) return res.status(409).json({ error: 'The pages changed on another device' });
+    res.json(drawing);
+}));
+
+// POST /api/drawings/:id/pages - add a page after `afterId` (or at the end), blank or a copy of `copyOf`
 router.post('/:id/pages', handle(async (req, res) => {
     const drawing = await Drawing.findById(req.params.id);
     if (!drawing) return res.status(404).json({ error: 'Drawing not found' });
-    const page = await DrawingPage.create({ drawingId: drawing._id });
+    let ink = '';
+    if (req.body?.copyOf !== undefined) {
+        const source = mongoose.isValidObjectId(req.body.copyOf)
+            && await DrawingPage.findOne({ _id: String(req.body.copyOf), drawingId: drawing._id });
+        if (!source) return res.status(404).json({ error: 'Page not found' });
+        ink = source.ink;
+    }
+    const page = await DrawingPage.create({ drawingId: drawing._id, ink });
     const after = drawing.pageIds.findIndex((p) => String(p) === String(req.body?.afterId));
     const updated = await Drawing.findByIdAndUpdate(
         drawing._id,
