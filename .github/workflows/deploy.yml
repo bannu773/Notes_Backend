@@ -58,7 +58,10 @@ jobs:
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Deploy to AWS Lambda (Prod)
-        run: serverless deploy --stage prod --verbose
+        # Without these the site would refuse everyone, so stop before deploying
+        run: |
+          test -n "$AUTH0_DOMAIN" && test -n "$AUTH0_CLIENT_ID" && test -n "$ALLOWED_EMAILS"
+          serverless deploy --stage prod --verbose
         env:
           MONGODB_URI: ${{ secrets.MONGODB_URI }}
           CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
