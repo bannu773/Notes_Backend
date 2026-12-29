@@ -2,6 +2,7 @@ import express, { Request, Response } from 'express';
 import multer from 'multer';
 import { storage } from '../config/cloudinary';
 import { Category } from '../models/Category';
+import { Drawing } from '../models/Drawing';
 import { Note } from '../models/Note';
 
 const router = express.Router();
@@ -100,6 +101,7 @@ router.put('/:id', upload.single('image'), async (req: Request, res: Response) =
 
             // Update notes with old category name to new category name
             await Note.updateMany({ category: category.name }, { category: name });
+            await Drawing.updateMany({ category: category.name }, { category: name }, { timestamps: false });
             category.name = name;
         }
 
