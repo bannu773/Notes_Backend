@@ -80,6 +80,31 @@ router.put('/:id/order', handle(async (req, res) => {
     res.json(drawing);
 }));
 
+// PUT /api/drawings/:id/pages - make sure these pages exist, adding the missing ones at the end in this order.
+// The client picks the ids, so a page can be written on offline, and repeating a request adds nothing twice.
+router.put('/:id/pages', handle(async (req, res) => {
+    const pageIds: unknown = req.body?.pageIds;
+    if (!Array.isArray(pageIds) || !pageIds.length || pageIds.length > 1000 ||
+        !pageIds.every((p) => typeof p === 'string' && /^[0-9a-f]{24}$/.test(p))) {
+        return res.status(400).json({ error: 'pageIds must be a list of pages' });
+    }
+    const drawingId = req.params.id;
+    if (!await Drawing.exists({ _id: drawingId })) return res.status(404).json({ error: 'Drawing not found' });
+    if (await DrawingPage.exists({ _id: { $in: pageIds }, drawingId: { $ne: drawingId } })) {
+        return res.status(400).json({ error: 'A page belongs to another notebook' });
+    }
+    await DrawingPage.bulkWrite(pageIds.map((p) => ({
+        updateOne: {
+            filter: { _id: new mongoose.Types.ObjectId(p as string), drawingId: new mongoose.Types.ObjectId(drawingId) },
+            update: { $setOnInsert: { ink: '', rev: 0, lastSaveId: '' } },
+            upsert: true,
+        },
+    })));
+    const drawing = await Drawing.findByIdAndUpdate(drawingId, { $addToSet: { pageIds: { $each: pageIds } } }, { new: true });
+    if (!drawing) return res.status(404).json({ error: 'Drawing not found' });
+    res.json(drawing);
+}));
+
 // POST /api/drawings/:id/pages - add a page after `afterId` (or at the end), blank or a copy of `copyOf`
 router.post('/:id/pages', handle(async (req, res) => {
     const drawing = await Drawing.findById(req.params.id);
